@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101326">
+<title>GuessLab — Number Guessing Game</title>
+<style>
+:root{--bg:#101326;--panel:#191e38;--panel2:#202746;--text:#f5f7ff;--muted:#aab2d1;--purple:#9b8cff;--cyan:#55e2d0;--pink:#ff7eaa;--good:#72e6a6;--bad:#ff8294}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(ellipse at 15% 5%,#29285b 0,transparent 38%),radial-gradient(ellipse at 90% 90%,#153e52 0,transparent 35%),var(--bg);display:flex;justify-content:center;padding:28px 16px}
+.wrap{width:min(920px,100%)}header{text-align:center;margin:10px 0 26px}.logo{display:inline-flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.5px;font-size:14px;color:var(--cyan);background:#55e2d012;border:1px solid #55e2d044;padding:8px 13px;border-radius:99px}.logo span{font-size:18px}h1{font-size:clamp(2.1rem,6vw,3.7rem);margin:15px 0 5px;letter-spacing:-2px}h1 em{font-style:normal;color:var(--purple)}.subtitle{color:var(--muted);margin:0}
+.card{background:linear-gradient(145deg,#1b203b,#151a30);border:1px solid #ffffff18;border-radius:24px;padding:clamp(18px,4vw,32px);box-shadow:0 24px 70px #0005}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}.mode{border:1px solid #ffffff20;background:#ffffff08;color:var(--text);padding:14px 8px;border-radius:15px;cursor:pointer;text-align:center;transition:.2s}.mode:hover{transform:translateY(-2px);border-color:var(--purple)}.mode.active{background:#9b8cff20;border-color:var(--purple);box-shadow:0 0 0 2px #9b8cff20}.mode b{display:block;font-size:15px}.mode small{color:var(--muted);font-size:11px;display:block;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}.stat{background:#ffffff08;border:1px solid #ffffff12;border-radius:14px;padding:12px;text-align:center}.stat small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.stat strong{font-size:22px}
+.custom{display:none;grid-template-columns:1fr 1fr;gap:12px;margin:-6px 0 22px}.custom.show{display:grid}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.field input,.guess-input{width:100%;border:1px solid #ffffff25;background:#0f1429;color:white;border-radius:12px;padding:13px 14px;font:inherit;outline:none}.field input:focus,.guess-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #55e2d01a}
+.game{text-align:center}.prompt{color:var(--muted);margin:0 0 14px}.guess-input{max-width:340px;text-align:center;font-size:24px;font-weight:800;letter-spacing:2px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:13px}.btn{border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:14px;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.primary{background:linear-gradient(100deg,var(--purple),#6e8dff);color:white}.secondary{background:#ffffff12;color:var(--text);border:1px solid #ffffff20}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.message{min-height:54px;margin:20px auto 8px;padding:14px;border-radius:14px;max-width:520px;background:#ffffff08;color:var(--muted);display:flex;align-items:center;justify-content:center}.message.good{color:var(--good);background:#72e6a615}.message.bad{color:var(--bad);background:#ff829415}.message.info{color:#d7d0ff;background:#9b8cff14}.progress-wrap{max-width:520px;margin:15px auto 0;text-align:left}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}.track{height:8px;background:#ffffff12;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:99px;transition:width .3s}
+.quote{margin:24px 0 0;text-align:center;color:#c9c4f7;font-size:14px;font-style:italic}.history{margin-top:24px;border-top:1px solid #ffffff14;padding-top:18px}.history h3{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px}.chips{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;min-height:28px}.chip{font-size:12px;padding:6px 10px;border-radius:99px;background:#ffffff10;color:var(--muted)}footer{text-align:center;color:#777f9e;font-size:12px;margin:18px 0 5px}
+@media(max-width:600px){.modes{grid-template-columns:repeat(2,1fr)}.stats{gap:7px}.stat{padding:10px 5px}.stat strong{font-size:19px}.custom{grid-template-columns:1fr 1fr}.card{border-radius:19px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="logo"><span>✦</span> GUESSLAB</div><h1>Think. Guess. <em>Win.</em></h1><p class="subtitle">A little logic, a little luck, and one secret number.</p></header>
+<section class="card">
+<div class="modes" role="group" aria-label="Choose game mode">
+<button class="mode active" data-mode="easy"><b>🌱 Easy</b><small>1–20 · 10 attempts</small></button>
+<button class="mode" data-mode="medium"><b>⚡ Medium</b><small>1–50 · 8 attempts</small></button>
+<button class="mode" data-mode="hard"><b>🔥 Hard</b><small>1–100 · 6 attempts</small></button>
+<button class="mode" data-mode="custom"><b>♾️ Unlimited</b><small>Set your own rules</small></button>
+</div>
+<div class="custom" id="customFields">
+<div class="field"><label for="maxLimit">Maximum number</label><input id="maxLimit" type="number" min="2" max="1000000" value="200"></div>
+<div class="field"><label for="attemptLimit">Total attempts</label><input id="attemptLimit" type="number" min="1" max="1000" value="12"></div>
+</div>
+<div class="stats">
+<div class="stat"><small>Range</small><strong id="range">1–20</strong></div>
+<div class="stat"><small>Attempts left</small><strong id="left">6</strong></div>
+<div class="stat"><small>Mode</small><strong id="modeName">Easy</strong></div>
+</div>
+<div class="game">
+<p class="prompt" id="prompt">I’m thinking of a number between 1 and 20. Can you find it?</p>
+<input class="guess-input" id="guess" type="number" min="1" max="20" placeholder="Your guess" aria-label="Enter your guess">
+<div class="actions"><button class="btn primary" id="guessBtn">Make a guess ↗</button><button class="btn secondary" id="restartBtn">↻ New game</button></div>
+<div class="message" id="message" role="status" aria-live="polite">Choose a mode and take your first guess!</div>
+<div class="progress-wrap"><div class="progress-label"><span>Attempts used</span><span id="usedText">0 / 6</span></div><div class="track"><div class="bar" id="bar"></div></div></div>
+</div>
+<div class="history"><h3>Your guesses</h3><div class="chips" id="history"><span class="chip">No guesses yet</span></div></div>
+<p class="quote" id="quote">“Great things are done by a series of small things brought together.”</p>
+</section>
+<footer>GUESSLAB · Play fair, think smart, have fun.</footer>
+</main>
+<script>
+const presets={easy:{max:20,attempts:10},medium:{max:50,attempts:8},hard:{max:100,attempts:6}};
+const quotes={win:["Brilliant! Your brain is on fire. 🧠","You cracked the code. Champion energy! 🏆","A perfect guess. Take a bow! 🎯"],lose:["Every miss is a clue for next time. 💪","The number won this round. Rematch? 😎"],close:["Ooh, you're getting warmer!","Nice thinking. Keep narrowing it down!"],high:["A little too high. Bring it down!"],low:["A little too low. Aim higher!"]};
+let mode="easy",max=20,total=6,secret=0,used=0,finished=false,guesses=[];
+const $=id=>document.getElementById(id);
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function setMessage(text,type=""){ $("message").textContent=text;$("message").className="message "+type}
+function startGame(){
+ if(mode==="custom"){
+  max=Number($("maxLimit").value);total=Number($("attemptLimit").value);
+  if(!Number.isInteger(max)||max<2||max>1000000){setMessage("Choose a maximum number from 2 to 1,000,000.","bad");$("maxLimit").focus();return}
+  if(!Number.isInteger(total)||total<1||total>1000){setMessage("Choose between 1 and 1,000 attempts.","bad");$("attemptLimit").focus();return}
+ }else{max=presets[mode].max;total=presets[mode].attempts}
+ secret=Math.floor(Math.random()*max)+1;used=0;finished=false;guesses=[];
+ $("range").textContent=`1–${max}`;$("left").textContent=total;$("modeName").textContent=mode==="custom"?"Custom":mode[0].toUpperCase()+mode.slice(1);
+ $("prompt").textContent=`I’m thinking of a number between 1 and ${max}. Can you find it?`;
+ $("guess").value="";$("guess").min=1;$("guess").max=max;$("guess").placeholder=`1 to ${max}`;$("guess").disabled=false;$("guessBtn").disabled=false;
+ $("usedText").textContent=`0 / ${total}`;$("bar").style.width="0%";$("history").innerHTML='<span class="chip">No guesses yet</span>';
+ setMessage("New game started. Trust your instincts!","info");$("quote").textContent="“"+pick(["Stay curious. Keep guessing.","Your next attempt could be the winning one.","Think smart. Play bold.","Progress is made one guess at a time."])+"”";
+}
+function submitGuess(){
+ if(finished)return;
+ const raw=$("guess").value;const value=Number(raw);
+ if(raw.trim()===""||!Number.isInteger(value)||value<1||value>max){setMessage(`Enter a whole number between 1 and ${max}.`,"bad");return}
+ if(guesses.includes(value)){setMessage("You already tried that number. Try a different one!","bad");$("guess").select();return}
+ guesses.push(value);used++;
+ if(value===secret){
+  finished=true;setMessage(`🎉 Correct! ${secret} was the secret number. You got it in ${used} attempt${used===1?"":"s"}!`, "good");$("quote").textContent="“"+pick(quotes.win)+"”";
+ }else if(used>=total){
+  finished=true;setMessage(`Game over! The secret number was ${secret}. Give it another shot!`,"bad");$("quote").textContent="“"+pick(quotes.lose)+"”";
+ }else{
+  const diff=Math.abs(value-secret);
+  if(diff<=3)setMessage("🔥 "+pick(quotes.close),"info");
+  else if(value>secret)setMessage("↘ "+pick(quotes.high),"bad");
+  else setMessage("↗ "+pick(quotes.low),"info");
+ }
+ $("left").textContent=total-used;$("usedText").textContent=`${used} / ${total}`;$("bar").style.width=`${used/total*100}%`;
+ $("history").innerHTML=guesses.map(n=>`<span class="chip">${n===secret?"🎯 ":""}${n}</span>`).join("");
+ if(finished){$("guess").disabled=true;$("guessBtn").disabled=true}else{$("guess").value="";$("guess").focus()}
+}
+document.querySelectorAll(".mode").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".mode").forEach(b=>b.classList.remove("active"));btn.classList.add("active");mode=btn.dataset.mode;
+ $("customFields").classList.toggle("show",mode==="custom");startGame();
+}));
+$("guessBtn").addEventListener("click",submitGuess);$("restartBtn").addEventListener("click",startGame);
+$("guess").addEventListener("keydown",e=>{if(e.key==="Enter")submitGuess()});
+startGame();
+</script>
+</body>
+</html>
